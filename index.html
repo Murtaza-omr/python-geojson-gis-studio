@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو GeoJSON وGIS ببايثون | Python GeoJSON & GIS Studio — المبرمج مرتضى</title>
+<meta name="description" content="تحقق GeoJSON وفق RFC 7946، مساحات وأطوال كروية حقيقية، تبسيط Douglas–Peucker، فلترة وتصدير وتوليد كود بايثون. Real GeoJSON validation, spherical area/length, simplification and Python code generation.">
+<style>
+:root{--bg:#06121f;--panel:rgba(255,255,255,.065);--panel2:rgba(255,255,255,.1);--line:rgba(255,255,255,.14);--txt:#eef7ff;--mut:#9db8cc;--acc:#2ee6a8;--acc2:#38bdf8;--amber:#fbbf24;--red:#fb7185;--vio:#a78bfa}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,rgba(46,230,168,.22),transparent 60%),radial-gradient(900px 500px at 0% 0%,rgba(56,189,248,.2),transparent 55%),linear-gradient(160deg,#06121f,#081a2e 55%,#06121f);color:var(--txt);min-height:100vh}
+a{color:var(--acc2)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.brand{display:flex;gap:14px;align-items:center;min-width:min(260px,100%);flex:1}
+.logo{width:62px;height:62px;flex:0 0 62px;animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.logo .pin{transform-origin:32px 30px;animation:pulsePin 2.2s ease-in-out infinite}
+@keyframes pulsePin{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.25}
+.sub{color:var(--mut);margin-top:5px;line-height:1.7;font-size:14.5px}
+.credit{color:var(--acc);font-weight:700}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 16px;border-radius:13px;cursor:pointer;font:inherit;font-weight:650;transition:transform .18s,background .18s,border-color .18s;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);background:rgba(46,230,168,.14)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#0f766e,#0369a1);border-color:transparent;color:#fff}
+.btn svg{width:18px;height:18px;transition:transform .25s}
+.btn:hover svg{transform:rotate(-8deg) scale(1.15)}
+section.card{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.28);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h2{margin:0 0 6px;font-size:21px;display:flex;gap:10px;align-items:center}
+h2 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(46,230,168,.15);flex:0 0 34px}
+h2 .ic svg{width:20px;height:20px}
+.hint{color:var(--mut);line-height:1.75;font-size:14px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{padding:16px 12px;border-radius:17px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--line);text-align:center;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:auto -30% 0;height:3px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--vio));animation:slideBar 3.5s linear infinite}
+@keyframes slideBar{from{transform:translateX(35%)}to{transform:translateX(-35%)}}
+.kpi .v{font-size:clamp(20px,3.4vw,30px);font-weight:850;font-variant-numeric:tabular-nums;direction:ltr}
+.kpi .l{color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.5}
+.scoreWrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.ring{width:104px;height:104px;flex:0 0 104px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:850;direction:ltr}
+.ring circle{transition:stroke-dashoffset .8s ease,stroke .4s}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px;font-weight:650}
+textarea,input,select{width:100%;background:rgba(3,12,22,.65);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:11px 12px;font:inherit}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:16px;line-height:1.55;direction:ltr;text-align:left;min-height:190px;resize:vertical}
+input[type=range]{padding:0;accent-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 1 auto}
+canvas#map{width:100%;height:380px;display:block;border-radius:17px;border:1px solid var(--line);background:radial-gradient(600px 300px at 50% 0%,rgba(56,189,248,.14),transparent),#071827}
+.barRow{display:grid;grid-template-columns:minmax(0,130px) 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:13px}.barRow>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:start;vertical-align:top}
+th{color:var(--mut);font-weight:700}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(56,189,248,.08)}
+tr.sel{background:rgba(46,230,168,.14)!important}
+.tblWrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:15px}
+.num{direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:750;border:1px solid var(--line)}
+.pill.err{color:#fecdd3;background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.5)}
+.pill.warn{color:#fde68a;background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45)}
+.pill.ok{color:#a7f3d0;background:rgba(46,230,168,.14);border-color:rgba(46,230,168,.45)}
+.issue{padding:10px 12px;border:1px solid var(--line);border-radius:13px;margin:8px 0;line-height:1.65;font-size:13.5px;background:rgba(255,255,255,.04)}
+pre.code{background:#04101e;border:1px solid var(--line);border-radius:15px;padding:14px;overflow:auto;direction:ltr;text-align:left;font-size:12.5px;line-height:1.6;max-height:340px;white-space:pre}
+.log{max-height:170px;overflow:auto;font-size:13px;line-height:1.8;color:var(--mut)}
+.log b{color:var(--acc)}
+.empty{color:var(--mut);padding:16px;text-align:center;border:1px dashed var(--line);border-radius:14px;line-height:1.7}
+footer{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--panel);text-align:center;line-height:2;color:var(--mut)}
+footer a{font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
+.mono{direction:ltr;unicode-bidi:embed}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}canvas#map{height:300px}.barRow{grid-template-columns:96px 1fr 52px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* Sabouna */
+#sabBtn{position:fixed;inset-inline-end:18px;bottom:18px;width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#ff8a8a,#e11d2e 55%,#9f1239);cursor:pointer;z-index:60;box-shadow:0 14px 34px rgba(225,29,46,.45);display:grid;place-items:center;transition:transform .2s}
+#sabBtn:hover{transform:scale(1.08) rotate(-3deg)}
+#sabBtn .eyes{display:flex;gap:13px}
+#sabBtn .eye{width:13px;height:17px;background:#fff;border-radius:50%;position:relative;overflow:hidden}
+#sabBtn .pupil{position:absolute;width:6.5px;height:6.5px;background:#111;border-radius:50%;left:3.2px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;inset-inline-end:18px;bottom:96px;width:min(390px,calc(100vw - 28px));max-height:min(560px,calc(100dvh - 120px));z-index:61;border-radius:22px;border:1px solid var(--line);background:rgba(7,22,38,.97);backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.55);display:none;flex-direction:column;overflow:hidden;transform-origin:bottom inline-end}
+#sabPanel.open{display:flex;animation:pop .32s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.82) translateY(16px)}to{opacity:1;transform:none}}
+.sabHead{padding:14px 16px;background:linear-gradient(135deg,rgba(225,29,46,.35),rgba(56,189,248,.18));display:flex;justify-content:space-between;align-items:center;font-weight:850}
+.sabHead button{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.7}
+.msg{padding:10px 12px;border-radius:15px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(255,255,255,.09);align-self:flex-start}
+.msg.me{background:linear-gradient(135deg,#0f766e,#0369a1);align-self:flex-end;color:#fff}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);border-radius:99px;padding:10px 14px;min-height:40px;cursor:pointer;font:inherit;font-size:12.5px;transition:transform .15s,border-color .15s}
+.chip:hover{transform:translateY(-2px);border-color:var(--acc)}
+.sabIn{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabIn input{flex:1}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-inline-end:4px;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#2ee6a8" stroke-width="2.5" stroke-dasharray="5 5"/><ellipse cx="32" cy="32" rx="13" ry="28" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="M6 24h52M6 40h52" stroke="#38bdf8" stroke-width="2" fill="none"/><g class="pin"><path d="M32 12c7 0 12 5 12 11.5C44 32 32 46 32 46S20 32 20 23.5C20 18 25 12 32 12z" fill="#e11d2e"/><circle cx="32" cy="23.5" r="5" fill="#fff"/></g></svg>
+    <div>
+      <h1 data-ar="استوديو GeoJSON وGIS ببايثون" data-en="Python GeoJSON & GIS Studio">استوديو GeoJSON وGIS ببايثون</h1>
+      <div class="sub"><span data-ar="تحقق حقيقي وفق RFC 7946، مساحات وأطوال كروية، تبسيط وفلترة وتصدير، وتوليد كود بايثون — كل الحساب على بياناتك داخل متصفحك." data-en="Real RFC 7946 validation, spherical area and length, simplification, filtering, export and Python code generation — computed on your data in your browser.">تحقق حقيقي وفق RFC 7946، مساحات وأطوال كروية، تبسيط وفلترة وتصدير، وتوليد كود بايثون — كل الحساب على بياناتك داخل متصفحك.</span><br><span class="credit">المبرمج مرتضى · Programmer Mortada</span></div>
+    </div>
+  </div>
+  <button class="btn" id="langBtn" type="button">🌐 English</button>
+</header>
+
+<section class="card" aria-label="dashboard">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2ee6a8" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span data-ar="لوحة التحكم الحية" data-en="Live dashboard">لوحة التحكم الحية</span></h2>
+  <p class="hint" data-ar="كل مؤشر محسوب فعلياً من GeoJSON الحالي: المساحة بصيغة كروية على نصف قطر الأرض 6371.0088 كم، والطول بـHaversine. درجة الصحة شفافة: 100 ناقص 12 لكل خطأ و4 لكل تحذير (بحد أدنى صفر)." data-en="Every indicator is computed from the current GeoJSON: spherical area with Earth radius 6371.0088 km, Haversine length. Health score is transparent: 100 minus 12 per error and 4 per warning (floor 0).">كل مؤشر محسوب فعلياً من GeoJSON الحالي: المساحة بصيغة كروية على نصف قطر الأرض 6371.0088 كم، والطول بـHaversine. درجة الصحة شفافة: 100 ناقص 12 لكل خطأ و4 لكل تحذير (بحد أدنى صفر).</p>
+  <div class="scoreWrap">
+    <div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="45" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/><circle id="scoreRing" cx="52" cy="52" r="45" fill="none" stroke="#2ee6a8" stroke-width="9" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg><div class="num" id="scoreNum">–</div></div>
+    <div style="flex:1;min-width:230px"><b data-ar="درجة صحة البيانات" data-en="Data health score">درجة صحة البيانات</b><div class="hint" id="scoreText" style="margin:4px 0 0"></div><div class="hint mono" id="bboxText" style="margin:2px 0 0"></div></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="kFeatures">0</div><div class="l" data-ar="عنصر (Feature)" data-en="Features">عنصر (Feature)</div></div>
+    <div class="kpi"><div class="v" id="kValid">0%</div><div class="l" data-ar="عناصر بلا أخطاء" data-en="Error-free features">عناصر بلا أخطاء</div></div>
+    <div class="kpi"><div class="v" id="kVertices">0</div><div class="l" data-ar="نقطة إحداثيات" data-en="Coordinate positions">نقطة إحداثيات</div></div>
+    <div class="kpi"><div class="v" id="kTypes">0</div><div class="l" data-ar="أنواع أشكال هندسية" data-en="Geometry types">أنواع أشكال هندسية</div></div>
+    <div class="kpi"><div class="v" id="kLength">0</div><div class="l" data-ar="طول المسارات والمحيطات (كم)" data-en="Path & perimeter length (km)">طول المسارات والمحيطات (كم)</div></div>
+    <div class="kpi"><div class="v" id="kArea">0</div><div class="l" data-ar="مساحة المضلعات الكروية (كم²)" data-en="Spherical polygon area (km²)">مساحة المضلعات الكروية (كم²)</div></div>
+    <div class="kpi"><div class="v" id="kSpan">0</div><div class="l" data-ar="قطر صندوق الإحاطة (كم)" data-en="Bounding-box diagonal (km)">قطر صندوق الإحاطة (كم)</div></div>
+    <div class="kpi"><div class="v" id="kProps">0</div><div class="l" data-ar="مفاتيح خصائص / اكتمالها" data-en="Property keys / completeness">مفاتيح خصائص / اكتمالها</div></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div><b data-ar="توزيع أنواع الأشكال" data-en="Geometry type distribution">توزيع أنواع الأشكال</b><div id="typeChart"></div></div>
+    <div><b data-ar="اكتمال الخصائص" data-en="Property completeness">اكتمال الخصائص</b><div id="propChart"></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></span><span data-ar="١ · بياناتك GeoJSON" data-en="1 · Your GeoJSON data">١ · بياناتك GeoJSON</span></h2>
+  <p class="hint" data-ar="الصق FeatureCollection أو Feature أو شكلاً هندسياً واحداً، أو ارفع ملف .geojson/.json. لا يغادر أي شيء جهازك؛ يُحفظ آخر إدخال محلَّل في متصفحك فقط (localStorage) ويمكن مسحه بالزر أدناه. زر المثال يحمّل بيانات تجريبية موسومة بوضوح لتجربة الأدوات، استبدلها ببياناتك." data-en="Paste a FeatureCollection, Feature or single geometry, or upload a .geojson/.json file. Nothing leaves your device; your last analyzed input is saved only in your browser (localStorage) and can be cleared with the button below. The sample button loads clearly-labelled example data to try the tools — replace it with yours.">الصق FeatureCollection أو Feature أو شكلاً هندسياً واحداً، أو ارفع ملف .geojson/.json. لا يغادر أي شيء جهازك. زر المثال يحمّل بيانات تجريبية موسومة بوضوح لتجربة الأدوات، استبدلها ببياناتك.</p>
+  <textarea id="input" spellcheck="false" aria-label="GeoJSON input"></textarea>
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary" id="analyzeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span data-ar="حلّل الآن" data-en="Analyze now">حلّل الآن</span></button>
+    <button class="btn" id="sampleBtn" type="button" data-ar="تحميل مثال موسوم" data-en="Load labelled sample">تحميل مثال موسوم</button>
+    <button class="btn" id="uploadBtn" type="button" data-ar="رفع ملف" data-en="Upload file">رفع ملف</button>
+    <input type="file" id="fileIn" accept=".geojson,.json,application/geo+json,application/json" hidden>
+    <button class="btn" id="formatBtn" type="button" data-ar="تنسيق JSON" data-en="Format JSON">تنسيق JSON</button>
+    <button class="btn" id="clearSavedBtn" type="button" data-ar="مسح الإدخال المحفوظ" data-en="Clear saved input">مسح الإدخال المحفوظ</button>
+    <span class="hint" id="parseMsg" style="margin:0" aria-live="polite"></span>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2"><path d="M9 20l-5.5-2.5v-13L9 7l6-2.5L20.5 7v13L15 17.5 9 20zM9 7v13M15 4.5v13"/></svg></span><span data-ar="٢ · الخريطة (إسقاط خطي للعرض فقط)" data-en="2 · Map (linear projection, display only)">٢ · الخريطة (إسقاط خطي للعرض فقط)</span></h2>
+  <p class="hint" data-ar="تُرسَم الأشكال الحقيقية من إحداثياتك مضبوطة على صندوق الإحاطة. هذا إسقاط عرض بسيط وليس خريطة أساس؛ كل القياسات في اللوحة كروية حقيقية. اضغط صفاً في جدول العناصر لتظليل شكله." data-en="Your real geometries are drawn fitted to the bounding box. This is a simple display projection, not a basemap; all dashboard measurements are truly spherical. Click a feature row to highlight its geometry.">تُرسَم الأشكال الحقيقية من إحداثياتك مضبوطة على صندوق الإحاطة. هذا إسقاط عرض بسيط وليس خريطة أساس؛ كل القياسات في اللوحة كروية حقيقية. اضغط صفاً في جدول العناصر لتظليل شكله.</p>
+  <canvas id="map" width="1080" height="380" role="img" aria-label="geometry map"></canvas>
+  <div class="hint mono" id="mapMeta" style="margin-top:8px"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2"><path d="M12 3l9 16H3zM12 10v4m0 3v.5"/></svg></span><span data-ar="٣ · التحقق والأخطاء" data-en="3 · Validation & issues">٣ · التحقق والأخطاء</span></h2>
+  <p class="hint" data-ar="فحوص: بنية RFC 7946، مدى خط الطول/العرض، إغلاق حلقات المضلع واتجاه لفّها (قاعدة اليد اليمنى)، الحد الأدنى للنقاط، تكرار النقاط المتتالية، اشتباه قلب lat/lng، دقة زائدة عن 6 منازل، وتطابق bbox المعلن." data-en="Checks: RFC 7946 structure, lon/lat ranges, polygon ring closure and winding (right-hand rule), minimum positions, consecutive duplicates, suspected lat/lng swap, precision beyond 6 decimals, and declared bbox match.">فحوص: بنية RFC 7946، مدى خط الطول/العرض، إغلاق حلقات المضلع واتجاه لفّها (قاعدة اليد اليمنى)، الحد الأدنى للنقاط، تكرار النقاط المتتالية، اشتباه قلب lat/lng، دقة زائدة عن 6 منازل، وتطابق bbox المعلن.</p>
+  <div id="issues"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2ee6a8" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16M8 6v12M16 6v12"/></svg></span><span data-ar="٤ · العناصر ومخطط الخصائص" data-en="4 · Features & property schema">٤ · العناصر ومخطط الخصائص</span></h2>
+  <div class="tblWrap"><table><thead><tr>
+    <th>#</th><th data-ar="النوع" data-en="Type">النوع</th><th data-ar="النقاط" data-en="Positions">النقاط</th>
+    <th data-ar="الطول/المحيط كم" data-en="Length/perim. km">الطول/المحيط كم</th><th data-ar="المساحة كم²" data-en="Area km²">المساحة كم²</th>
+    <th data-ar="مركز النقاط (lon, lat)" data-en="Mean vertex center (lon, lat)">مركز النقاط (lon, lat)</th>
+    <th data-ar="الخصائص" data-en="Properties">الخصائص</th><th data-ar="الحالة" data-en="Status">الحالة</th>
+  </tr></thead><tbody id="featBody"></tbody></table></div>
+  <div id="featDetail" class="issue" style="display:none"></div>
+  <h3 style="margin:18px 0 8px" data-ar="مخطط الخصائص" data-en="Property schema">مخطط الخصائص</h3>
+  <div class="tblWrap"><table><thead><tr>
+    <th data-ar="المفتاح" data-en="Key">المفتاح</th><th data-ar="الأنواع" data-en="Types">الأنواع</th>
+    <th data-ar="الامتلاء" data-en="Fill">الامتلاء</th><th data-ar="قيم فريدة" data-en="Unique values">قيم فريدة</th>
+    <th data-ar="مثال" data-en="Example">مثال</th>
+  </tr></thead><tbody id="schemaBody"></tbody></table></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg></span><span data-ar="٥ · المعالجة: تبسيط وتقريب وفلترة" data-en="5 · Processing: simplify, round, filter">٥ · المعالجة: تبسيط وتقريب وفلترة</span></h2>
+  <p class="hint" data-ar="التبسيط Douglas–Peucker بتسامح بالدرجات (تقريب مستوٍ معلن؛ 0.001° ≈ 111م عند خط الاستواء). التقريب يقلل منازل الإحداثيات. الفلترة على خاصية حقيقية من بياناتك. النتيجة تُقارن بالأصل وتُصدَّر، وتُعاد إعادة التحقق منها مع تحذير إن انهارت أشكال بسبب التقريب/التبسيط. الخطوط الأطول من 2000 نقطة تُبسَّط على دفعات لحماية الأداء." data-en="Douglas–Peucker simplification with tolerance in degrees (declared planar approximation; 0.001° ≈ 111 m at the equator). Rounding trims coordinate decimals. Filtering uses a real property from your data. Output is compared with the original, exported, and re-validated with a warning if rounding/simplification collapses geometry. Lines over 2000 positions are simplified in chunks to protect performance.">التبسيط Douglas–Peucker بتسامح بالدرجات (تقريب مستوٍ معلن؛ 0.001° ≈ 111م عند خط الاستواء). التقريب يقلل منازل الإحداثيات. الفلترة على خاصية حقيقية من بياناتك. النتيجة تُقارن بالأصل وتُصدَّر، وتُعاد إعادة التحقق منها مع تحذير إن انهارت أشكال بسبب التقريب/التبسيط. الخطوط الأطول من 2000 نقطة تُبسَّط على دفعات لحماية الأداء.</p>
+  <div class="grid3">
+    <div><label class="f" for="tol"><span data-ar="تسامح التبسيط (درجة)" data-en="Simplify tolerance (degrees)">تسامح التبسيط (درجة)</span>: <b class="num" id="tolVal">0</b></label>
+      <input type="range" id="tol" min="0" max="0.02" step="0.0005" value="0"></div>
+    <div><label class="f" for="prec"><span data-ar="منازل الإحداثيات" data-en="Coordinate decimals">منازل الإحداثيات</span>: <b class="num" id="precVal">6</b></label>
+      <input type="range" id="prec" min="2" max="8" step="1" value="6"></div>
+    <div><label class="f" for="showProcessed" data-ar="الخريطة تعرض" data-en="Map shows">الخريطة تعرض</label>
+      <select id="showProcessed"><option value="orig" data-ar="الأصل" data-en="Original">الأصل</option><option value="proc" data-ar="المعالَج" data-en="Processed">المعالَج</option></select></div>
+  </div>
+  <div class="grid3">
+    <div><label class="f" for="fKey" data-ar="مفتاح الفلترة" data-en="Filter key">مفتاح الفلترة</label><select id="fKey"><option value="">—</option></select></div>
+    <div><label class="f" for="fOp" data-ar="العامل" data-en="Operator">العامل</label>
+      <select id="fOp">
+        <option value="eq" data-ar="يساوي" data-en="equals">يساوي</option>
+        <option value="contains" data-ar="يحتوي" data-en="contains">يحتوي</option>
+        <option value="gt" data-ar="أكبر من (رقمي)" data-en="greater than (numeric)">أكبر من (رقمي)</option>
+        <option value="lt" data-ar="أصغر من (رقمي)" data-en="less than (numeric)">أصغر من (رقمي)</option>
+        <option value="exists" data-ar="موجود وغير فارغ" data-en="exists & non-empty">موجود وغير فارغ</option>
+      </select></div>
+    <div><label class="f" for="fVal" data-ar="قيمة الفلترة" data-en="Filter value">قيمة الفلترة</label><input id="fVal" type="text"></div>
+  </div>
+  <div class="issue mono" id="procSummary" style="direction:ltr;text-align:left"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span data-ar="٦ · اختبار نقطة داخل مضلع" data-en="6 · Point-in-polygon test">٦ · اختبار نقطة داخل مضلع</span></h2>
+  <p class="hint" data-ar="أدخل إحداثياً حقيقياً ويُفحص بخوارزمية ray-casting ضد كل مضلع (مع احترام الثقوب). النقاط على الحد تُعلن كحدّية. المضلعات العابرة لخط التاريخ (±180) يجب قصّها مسبقاً كما يوصي RFC 7946." data-en="Enter a real coordinate; ray-casting tests it against every polygon (holes respected). Boundary points are reported as on-boundary. Polygons crossing the antimeridian (±180) should be pre-cut as RFC 7946 recommends.">أدخل إحداثياً حقيقياً ويُفحص بخوارزمية ray-casting ضد كل مضلع (مع احترام الثقوب). النقاط على الحد تُعلن كحدّية. المضلعات العابرة لخط التاريخ (±180) يجب قصّها مسبقاً كما يوصي RFC 7946.</p>
+  <div class="grid3">
+    <div><label class="f" for="pipLon" data-ar="خط الطول lon" data-en="Longitude">خط الطول lon</label><input id="pipLon" type="number" step="any" value="44.3661"></div>
+    <div><label class="f" for="pipLat" data-ar="خط العرض lat" data-en="Latitude">خط العرض lat</label><input id="pipLat" type="number" step="any" value="33.3152"></div>
+    <div><label class="f">&nbsp;</label><button class="btn primary" id="pipBtn" type="button" style="width:100%" data-ar="افحص النقطة" data-en="Test point">افحص النقطة</button></div>
+  </div>
+  <div id="pipOut" style="margin-top:10px" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2ee6a8" stroke-width="2.2"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></span><span data-ar="٧ · كود بايثون المولّد والتصدير" data-en="7 · Generated Python code & export">٧ · كود بايثون المولّد والتصدير</span></h2>
+  <p class="hint" data-ar="كود GeoPandas/Shapely حقيقي يعكس إعداداتك الحالية (تسامح، تقريب، فلترة). وملف geojson_studio.py المرافق في المستودع يعمل بمكتبة بايثون القياسية فقط من سطر الأوامر." data-en="Real GeoPandas/Shapely code reflecting your current settings (tolerance, rounding, filter). The companion geojson_studio.py in the repo runs on the Python standard library only from the command line.">كود GeoPandas/Shapely حقيقي يعكس إعداداتك الحالية (تسامح، تقريب، فلترة). وملف geojson_studio.py المرافق في المستودع يعمل بمكتبة بايثون القياسية فقط من سطر الأوامر.</p>
+  <pre class="code" id="pyCode"></pre>
+  <div class="row">
+    <button class="btn" id="dlGeo" type="button" data-ar="تنزيل GeoJSON المعالَج" data-en="Download processed GeoJSON">تنزيل GeoJSON المعالَج</button>
+    <button class="btn" id="dlCsv" type="button" data-ar="تنزيل الخصائص CSV" data-en="Download properties CSV">تنزيل الخصائص CSV</button>
+    <button class="btn" id="dlReport" type="button" data-ar="تنزيل تقرير JSON" data-en="Download JSON report">تنزيل تقرير JSON</button>
+    <button class="btn" id="copyPy" type="button" data-ar="نسخ كود بايثون" data-en="Copy Python code">نسخ كود بايثون</button>
+    <span class="hint" id="exportMsg" style="margin:0" aria-live="polite"></span>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg></span><span data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</span></h2>
+  <div class="log" id="log"></div>
+</section>
+
+<footer>
+  <div><b>المبرمج مرتضى · Programmer Mortada</b></div>
+  <div><span data-ar="تواصل:" data-en="Contact:">تواصل:</span>
+    <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+    <a class="mono" href="tel:+17633422732">+17633422732</a> ·
+    <a class="mono" href="tel:+447576061496">+447576061496</a>
+  </div>
+  <div data-ar="كل التحليل محلي في متصفحك؛ بياناتك لا تُرسل لأي خادم." data-en="All analysis is local in your browser; your data is never sent to a server.">كل التحليل محلي في متصفحك؛ بياناتك لا تُرسل لأي خادم.</div>
+</footer>
+</main>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel" aria-haspopup="dialog"><span class="eyes"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI assistant">
+  <div class="sabHead"><span>🔴 <span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span></span><button id="sabClose" type="button" aria-label="close">✕</button></div>
+  <div id="sabMsgs" role="log" aria-live="polite"></div>
+  <div class="chips" id="sabChips"></div>
+  <div class="sabIn"><input id="sabInput" type="text" aria-label="Sabouna AI question"><button class="btn primary" id="sabSend" type="button" data-ar="إرسال" data-en="Send">إرسال</button></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const R_EARTH=6371.0088, DEG=Math.PI/180;
+let lang="ar", state={features:[],issues:[],stats:null,selected:-1,processed:[],processedIdx:[],procStats:null,procErrors:0,raw:null,dirty:false,lastText:"",origBytes:0,lastPip:null};
+const T=(ar,en)=>lang==="ar"?ar:en;
+const fmt=(n,d=2)=>{if(!isFinite(n))return"–";return Number(n).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:0})};
+function logEv(ar,en){const el=$("log");const t=new Date().toLocaleTimeString("en-GB");const d=document.createElement("div");const b=document.createElement("b");b.textContent=t;d.appendChild(b);d.appendChild(document.createTextNode(" "+(lang==="ar"?ar:en)));el.prepend(d);while(el.children.length>60)el.lastChild.remove()}
+function haversine(a,b){const dLat=(b[1]-a[1])*DEG,dLon=(b[0]-a[0])*DEG;const s=Math.sin(dLat/2)**2+Math.cos(a[1]*DEG)*Math.cos(b[1]*DEG)*Math.sin(dLon/2)**2;return 2*R_EARTH*Math.asin(Math.min(1,Math.sqrt(s)))}
+function lineLength(pts){let L=0;for(let i=1;i<pts.length;i++)if(isPos(pts[i-1])&&isPos(pts[i]))L+=haversine(pts[i-1],pts[i]);return L}
+function ringAreaKm2(ring){let total=0;for(let i=0;i<ring.length;i++){const p1=ring[i],p2=ring[(i+1)%ring.length];if(!isPos(p1)||!isPos(p2))continue;let dLon=(p2[0]-p1[0])%360;if(dLon>180)dLon-=360;if(dLon<-180)dLon+=360;total+=dLon*DEG*(2+Math.sin(p1[1]*DEG)+Math.sin(p2[1]*DEG))}return Math.abs(total)*R_EARTH*R_EARTH/2}
+function signedPlanar(ring){let s=0;for(let i=0;i<ring.length;i++){const p1=ring[i],p2=ring[(i+1)%ring.length];if(isPos(p1)&&isPos(p2))s+=(p2[0]-p1[0])*(p2[1]+p1[1])}return s/2}
+function isPos(p){return Array.isArray(p)&&p.length>=2&&typeof p[0]==="number"&&typeof p[1]==="number"&&isFinite(p[0])&&isFinite(p[1])}
+const GEOM_TYPES=["Point","MultiPoint","LineString","MultiLineString","Polygon","MultiPolygon","GeometryCollection"];
+function eachPosition(geom,cb){
+  if(!geom||typeof geom!=="object")return;
+  const c=geom.coordinates;
+  const walk=a=>{if(!Array.isArray(a))return;if(a.length&&typeof a[0]==="number"){cb(a);return}a.forEach(walk)};
+  if(geom.type==="GeometryCollection"){(Array.isArray(geom.geometries)?geom.geometries:[]).forEach(g=>eachPosition(g,cb))}
+  else walk(c);
+}
+function ringLength(ring){if(!Array.isArray(ring)||ring.length<2)return 0;let L=lineLength(ring);const a=ring[0],b=ring[ring.length-1];if(isPos(a)&&isPos(b)&&!(a[0]===b[0]&&a[1]===b[1]))L+=haversine(b,a);return L}
+function geomLength(g){
+  if(!g)return 0;
+  switch(g.type){
+    case "LineString":return lineLength(Array.isArray(g.coordinates)?g.coordinates:[]);
+    case "MultiLineString":return (Array.isArray(g.coordinates)?g.coordinates:[]).reduce((s,l)=>s+lineLength(Array.isArray(l)?l:[]),0);
+    case "Polygon":return (Array.isArray(g.coordinates)?g.coordinates:[]).reduce((s,r)=>s+ringLength(r),0);
+    case "MultiPolygon":return (Array.isArray(g.coordinates)?g.coordinates:[]).reduce((s,p)=>s+(Array.isArray(p)?p:[]).reduce((s2,r)=>s2+ringLength(r),0),0);
+    case "GeometryCollection":return (Array.isArray(g.geometries)?g.geometries:[]).reduce((s,x)=>s+geomLength(x),0);
+    default:return 0;
+  }
+}
+function geomArea(g){
+  if(!g)return 0;
+  const polyArea=rings=>{if(!Array.isArray(rings)||!rings.length)return 0;let a=ringAreaKm2(rings[0]||[]);for(let i=1;i<rings.length;i++)a-=ringAreaKm2(rings[i]||[]);return Math.max(0,a)};
+  switch(g.type){
+    case "Polygon":return polyArea(g.coordinates);
+    case "MultiPolygon":return (Array.isArray(g.coordinates)?g.coordinates:[]).reduce((s,p)=>s+polyArea(p),0);
+    case "GeometryCollection":return (Array.isArray(g.geometries)?g.geometries:[]).reduce((s,x)=>s+geomArea(x),0);
+    default:return 0;
+  }
+}
+function normalizeFeatures(root){
+  if(!root||typeof root!=="object"||Array.isArray(root))return null;
+  if(root.type==="FeatureCollection"&&Array.isArray(root.features))return root.features;
+  if(root.type==="Feature")return [root];
+  if(GEOM_TYPES.includes(root.type))return [{type:"Feature",properties:{},geometry:root}];
+  return null;
+}
+function decimalsOf(n){const s=String(n);if(s.includes("e")||s.includes("E"))return 9;const p=s.split(".")[1];return p?p.length:0}
+function validate(features,root){
+  const issues=[];
+  const add=(sev,fi,ar,en)=>issues.push({sev,fi,ar,en});
+  if(root&&root.type==="FeatureCollection"&&features.length===0)add("warn",-1,"مجموعة العناصر فارغة — لا شيء لتحليله.","FeatureCollection is empty — nothing to analyze.");
+  function checkPosition(pos,fi,ctx){
+    if(!Array.isArray(pos)||pos.length<2||typeof pos[0]!=="number"||typeof pos[1]!=="number"||!isFinite(pos[0])||!isFinite(pos[1])){
+      add("err",fi,"موضع فاسد في العنصر "+fi+" ("+ctx+"): يجب أن يكون [lng, lat] رقمياً.","Malformed position in feature "+fi+" ("+ctx+"): must be numeric [lng, lat].");return false}
+    if(pos.length>2&&(typeof pos[2]!=="number"||!isFinite(pos[2])))
+      add("warn",fi,"ارتفاع غير رقمي في العنصر "+fi+" ("+ctx+").","Non-numeric altitude in feature "+fi+" ("+ctx+").");
+    if(pos[0]<-180||pos[0]>180)add("err",fi,"خط طول خارج [-180,180] في العنصر "+fi+": "+pos[0],"Longitude outside [-180,180] in feature "+fi+": "+pos[0]);
+    if(pos[1]<-90||pos[1]>90){
+      if(Math.abs(pos[1])<=180&&Math.abs(pos[0])<=90)add("err",fi,"خط عرض خارج [-90,90] في العنصر "+fi+": "+pos[1]+" — يُشتبه أن lat/lng مقلوبان (GeoJSON ترتيبه [lng, lat]).","Latitude outside [-90,90] in feature "+fi+": "+pos[1]+" — lat/lng look swapped (GeoJSON order is [lng, lat]).");
+      else add("err",fi,"خط عرض خارج [-90,90] في العنصر "+fi+": "+pos[1],"Latitude outside [-90,90] in feature "+fi+": "+pos[1]);
+    }
+    return true;
+  }
+  function checkSeq(pts,fi,ctx,min,isRing){
+    if(!Array.isArray(pts)){add("err",fi,ctx+" في العنصر "+fi+" يجب أن يكون مصفوفة مواضع.",ctx+" in feature "+fi+" must be an array of positions.");return}
+    if(pts.length<min)add("err",fi,ctx+" في العنصر "+fi+" يحتاج "+min+" مواضع على الأقل (وجد "+pts.length+").",ctx+" in feature "+fi+" needs at least "+min+" positions (found "+pts.length+").");
+    let prev=null,dup=0,prec=false,anti=false;
+    pts.forEach((pos,i)=>{
+      if(checkPosition(pos,fi,ctx)){
+        if(decimalsOf(pos[0])>6||decimalsOf(pos[1])>6)prec=true;
+        if(prev){
+          const closing=isRing&&i===pts.length-1&&pos[0]===pts[0][0]&&pos[1]===pts[0][1];
+          if(!closing&&prev[0]===pos[0]&&prev[1]===pos[1])dup++;
+          if(Math.abs(pos[0]-prev[0])>180)anti=true;
+        }
+        prev=pos;
+      }else prev=null;
+    });
+    if(dup>0)add("warn",fi,ctx+" في العنصر "+fi+" فيه "+dup+" نقطة مكررة متتالية.",ctx+" in feature "+fi+" has "+dup+" consecutive duplicate position(s).");
+    if(prec)add("warn",fi,ctx+" في العنصر "+fi+" فيه إحداثيات بأكثر من 6 منازل عشرية.",ctx+" in feature "+fi+" has coordinates beyond 6 decimals.");
+    if(anti)add("warn",fi,ctx+" في العنصر "+fi+" يعبر خط التاريخ (±180) — المساحة محسوبة بتطبيع Δlon، لكن الخريطة واختبار النقطة مستويان؛ قصّ الشكل عند ±180 كما يوصي RFC 7946.",ctx+" in feature "+fi+" crosses the antimeridian (±180) — area uses Δlon normalization, but map and point test are planar; cut the geometry at ±180 as RFC 7946 recommends.");
+  }
+  function checkRing(ring,fi,ctx,idx){
+    checkSeq(ring,fi,ctx,4,true);
+    if(!Array.isArray(ring)||ring.length<4)return;
+    const a=ring[0],b=ring[ring.length-1];
+    if(!(isPos(a)&&isPos(b)&&a[0]===b[0]&&a[1]===b[1]))add("err",fi,ctx+" في العنصر "+fi+" غير مغلقة (أول موضع ≠ آخر موضع).",ctx+" in feature "+fi+" is not closed (first ≠ last position).");
+    const sg=signedPlanar(ring);
+    if(idx===0&&sg>0)add("warn",fi,"اتجاه لف "+ctx+" في العنصر "+fi+" يخالف قاعدة اليد اليمنى RFC 7946 (يُفضَّل عكس عقارب الساعة).","Winding of "+ctx+" in feature "+fi+" breaks the RFC 7946 right-hand rule (counter-clockwise preferred).");
+    if(idx>0&&sg<0)add("warn",fi,"اتجاه لف "+ctx+" في العنصر "+fi+" يخالف قاعدة اليد اليمنى (يُفضَّل مع عقارب الساعة للثقوب).","Winding of "+ctx+" in feature "+fi+" breaks the right-hand rule (clockwise preferred for holes).");
+  }
+  function checkGeom(g,fi,ctx){
+    if(!g||typeof g!=="object"||Array.isArray(g)){add("err",fi,"شكل هندسي فاسد في العنصر "+fi+" ("+ctx+").","Malformed geometry in feature "+fi+" ("+ctx+").");return}
+    if(!GEOM_TYPES.includes(g.type)){add("err",fi,"نوع شكل غير معروف في العنصر "+fi+" ("+ctx+"): "+String(g.type),"Unknown geometry type in feature "+fi+" ("+ctx+"): "+String(g.type));return}
+    const c=g.coordinates;
+    switch(g.type){
+      case "Point":checkPosition(c,fi,ctx+" Point");break;
+      case "MultiPoint":checkSeq(c,fi,ctx+" MultiPoint",1,false);break;
+      case "LineString":checkSeq(c,fi,ctx+" LineString",2,false);break;
+      case "MultiLineString":
+        if(!Array.isArray(c)||!c.length)add("err",fi,ctx+" MultiLineString في العنصر "+fi+" يجب أن يكون مصفوفة خطوط غير فارغة.",ctx+" MultiLineString in feature "+fi+" must be a non-empty array of lines.");
+        else c.forEach((l,i)=>checkSeq(l,fi,ctx+" MultiLineString["+i+"]",2,false));break;
+      case "Polygon":
+        if(!Array.isArray(c)||!c.length)add("err",fi,ctx+" Polygon في العنصر "+fi+" يجب أن يكون مصفوفة حلقات غير فارغة.",ctx+" Polygon in feature "+fi+" must be a non-empty array of rings.");
+        else c.forEach((r,i)=>checkRing(r,fi,ctx+" Polygon ring "+i,i));break;
+      case "MultiPolygon":
+        if(!Array.isArray(c)||!c.length)add("err",fi,ctx+" MultiPolygon في العنصر "+fi+" يجب أن يكون مصفوفة مضلعات غير فارغة.",ctx+" MultiPolygon in feature "+fi+" must be a non-empty array of polygons.");
+        else c.forEach((poly,pi)=>{
+          if(!Array.isArray(poly)||!poly.length)add("err",fi,ctx+" MultiPolygon["+pi+"] في العنصر "+fi+" فارغ أو فاسد.",ctx+" MultiPolygon["+pi+"] in feature "+fi+" is empty or malformed.");
+          else poly.forEach((r,i)=>checkRing(r,fi,ctx+" MultiPolygon["+pi+"] ring "+i,i));
+        });break;
+      case "GeometryCollection":
+        if(!Array.isArray(g.geometries))add("err",fi,ctx+" GeometryCollection في العنصر "+fi+" يحتاج مصفوفة geometries.",ctx+" GeometryCollection in feature "+fi+" needs a geometries array.");
+        else if(!g.geometries.length)add("warn",fi,ctx+" GeometryCollection في العنصر "+fi+" فارغة.",ctx+" GeometryCollection in feature "+fi+" is empty.");
+        else g.geometries.forEach((x,i)=>checkGeom(x,fi,ctx+" GC["+i+"]"));break;
+    }
+    checkBbox(g.bbox,fi,[{geometry:g}],ctx);
+  }
+  function checkBbox(bbox,fi,feats,ctx){
+    if(bbox===undefined)return;
+    if(!Array.isArray(bbox)||(bbox.length!==4&&bbox.length!==6)||bbox.some(v=>typeof v!=="number"||!isFinite(v))){
+      add("warn",fi,"bbox المعلن ("+ctx+") في العنصر "+fi+" فاسد: يجب أن يكون 4 أو 6 أرقام.","Declared bbox ("+ctx+") in feature "+fi+" is malformed: must be 4 or 6 numbers.");return}
+    const declared=bbox.length===4?bbox:[bbox[0],bbox[1],bbox[3],bbox[4]];
+    const bb=computeBbox(feats);
+    if(bb&&declared.some((v,i)=>Math.abs(v-bb[i])>1e-6))
+      add("warn",fi,"bbox المعلن ("+ctx+") لا يطابق المحسوب: معلن ["+declared.join(", ")+"] ومحسوب ["+bb.map(v=>+v.toFixed(6)).join(", ")+"].","Declared bbox ("+ctx+") does not match the data: declared ["+declared.join(", ")+"], computed ["+bb.map(v=>+v.toFixed(6)).join(", ")+"].");
+  }
+  features.forEach((f,fi)=>{
+    if(!f||typeof f!=="object"||Array.isArray(f)||f.type!=="Feature"){add("err",fi,"العنصر "+fi+" ليس Feature صالحاً.","Item "+fi+" is not a valid Feature.");return}
+    if(!("properties" in f))add("warn",fi,"العنصر "+fi+" يفتقد عضو properties (يطلبه RFC 7946).","Feature "+fi+" is missing the properties member (RFC 7946 requires it).");
+    else if(f.properties!==null&&(typeof f.properties!=="object"||Array.isArray(f.properties)))add("err",fi,"خصائص العنصر "+fi+" ليست كائناً ولا null.","Feature "+fi+" properties is neither an object nor null.");
+    if(!("geometry" in f)){add("warn",fi,"العنصر "+fi+" يفتقد عضو geometry (يطلبه RFC 7946).","Feature "+fi+" is missing the geometry member (RFC 7946 requires it).");return}
+    if(f.geometry===null){add("warn",fi,"العنصر "+fi+" بلا شكل هندسي (geometry: null) — مسموح في RFC 7946 لكنه لا يُرسم ولا يُقاس.","Feature "+fi+" has null geometry — allowed by RFC 7946 but not drawn or measured.");}
+    else checkGeom(f.geometry,fi,"geometry");
+    checkBbox(f.bbox,fi,[f],"feature");
+  });
+  if(root&&typeof root==="object")checkBbox(root.bbox,-1,features,"root");
+  return issues;
+}
+function computeBbox(features){
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,found=false;
+  features.forEach(f=>eachPosition(f&&f.geometry,p=>{if(isPos(p)){found=true;minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1])}}));
+  return found?[minX,minY,maxX,maxY]:null;
+}
+function analyze(features){
+  const types=Object.create(null),propMap=Object.create(null);
+  let vertices=0,length=0,area=0;
+  const rows=features.map((f,i)=>{
+    const g=f&&f.geometry;const t=g?g.type:"(null)";types[t]=(types[t]||0)+1;
+    let v=0;eachPosition(g,p=>{if(isPos(p))v++});
+    const cpts=[];(function collect(geom){
+      if(!geom||typeof geom!=="object")return;
+      const ringPts=r=>{if(!Array.isArray(r))return;const pts=r.filter(isPos);if(pts.length>1&&pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1])pts.pop();cpts.push(...pts)};
+      if(geom.type==="Polygon"&&Array.isArray(geom.coordinates))geom.coordinates.forEach(ringPts);
+      else if(geom.type==="MultiPolygon"&&Array.isArray(geom.coordinates))geom.coordinates.forEach(poly=>Array.isArray(poly)&&poly.forEach(ringPts));
+      else if(geom.type==="GeometryCollection"&&Array.isArray(geom.geometries))geom.geometries.forEach(collect);
+      else eachPosition(geom,pt=>{if(isPos(pt))cpts.push(pt)});
+    })(g);
+    const sx=cpts.reduce((a,pt)=>a+pt[0],0),sy=cpts.reduce((a,pt)=>a+pt[1],0);
+    vertices+=v;const L=geomLength(g),A=geomArea(g);length+=L;area+=A;
+    const props=(f&&f.properties&&typeof f.properties==="object"&&!Array.isArray(f.properties))?f.properties:{};
+    Object.entries(props).forEach(([k,val])=>{
+      if(!propMap[k])propMap[k]={key:k,filled:0,types:new Set(),values:new Set(),capped:false,example:undefined};
+      const m=propMap[k];const filled=val!==null&&val!==undefined&&val!=="";
+      if(filled){m.filled++;if(m.example===undefined)m.example=val}
+      m.types.add(val===null?"null":Array.isArray(val)?"array":typeof val);
+      const sv=JSON.stringify(val);
+      if(!m.values.has(sv)){if(m.values.size<500)m.values.add(sv);else m.capped=true}
+    });
+    return {i,type:t,vertices:v,length:L,area:A,center:cpts.length?[sx/cpts.length,sy/cpts.length]:null,propCount:Object.keys(props).length};
+  });
+  const schema=Object.values(propMap).sort((a,b)=>b.filled-a.filled);
+  const completeness=schema.length&&features.length?schema.reduce((s,m)=>s+m.filled,0)/(schema.length*features.length):0;
+  return {rows,types,schema,vertices,length,area,bbox:computeBbox(features),completeness};
+}
+/* simplify + round + filter */
+function perpDist(p,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1];const len2=dx*dx+dy*dy;
+  if(len2===0)return Math.hypot(p[0]-a[0],p[1]-a[1]);
+  let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/len2;t=Math.max(0,Math.min(1,t));
+  return Math.hypot(p[0]-(a[0]+t*dx),p[1]-(a[1]+t*dy));
+}
+function simplifyLine(pts,tol){
+  if(tol<=0||pts.length<=2)return pts.slice();
+  if(pts.length>2000){const out=[];for(let i=0;i<pts.length;i+=1999){const chunk=pts.slice(i,Math.min(pts.length,i+2000));const sm=simplifyLine(chunk,tol);out.push(...(out.length?sm.slice(1):sm));if(i+2000>=pts.length)break}return out}
+  const keep=new Array(pts.length).fill(false);keep[0]=keep[pts.length-1]=true;
+  const stack=[[0,pts.length-1]];
+  while(stack.length){const [s,e]=stack.pop();let maxD=0,idx=-1;
+    for(let i=s+1;i<e;i++){if(!isPos(pts[i]))continue;const d=perpDist(pts[i],pts[s],pts[e]);if(d>maxD){maxD=d;idx=i}}
+    if(idx>0&&maxD>tol){keep[idx]=true;stack.push([s,idx],[idx,e])}}
+  return pts.filter((_,i)=>keep[i]);
+}
+function processGeom(g,tol,prec){
+  if(!g)return g;
+  const rnd=p=>isPos(p)?[+p[0].toFixed(prec),+p[1].toFixed(prec),...p.slice(2)]:p;
+  const arr=x=>Array.isArray(x)?x:[];
+  const line=pts=>simplifyLine(arr(pts).map(rnd),tol);
+  const ring=r=>{const out=line(r);return out.length>=4?out:arr(r).map(rnd)};
+  switch(g.type){
+    case "Point":return {type:g.type,coordinates:rnd(g.coordinates)};
+    case "MultiPoint":return {type:g.type,coordinates:(Array.isArray(g.coordinates)?g.coordinates:[]).map(rnd)};
+    case "LineString":return {type:g.type,coordinates:line(g.coordinates)};
+    case "MultiLineString":return {type:g.type,coordinates:(Array.isArray(g.coordinates)?g.coordinates:[]).map(line)};
+    case "Polygon":return {type:g.type,coordinates:(Array.isArray(g.coordinates)?g.coordinates:[]).map(ring)};
+    case "MultiPolygon":return {type:g.type,coordinates:(Array.isArray(g.coordinates)?g.coordinates:[]).map(p=>(Array.isArray(p)?p:[]).map(ring))};
+    case "GeometryCollection":return {type:g.type,geometries:(Array.isArray(g.geometries)?g.geometries:[]).map(x=>processGeom(x,tol,prec))};
+    default:return g;
+  }
+}
+function passesFilter(f){
+  const key=$("fKey").value;if(key==="__none__"||key==="")return true;
+  const op=$("fOp").value,val=$("fVal").value.trim();
+  const props=(f&&f.properties&&typeof f.properties==="object"&&!Array.isArray(f.properties))?f.properties:{};
+  const v=props[key];
+  if(op==="exists")return v!==undefined&&v!==null&&v!=="";
+  if(val==="")return true;
+  if(v===undefined||v===null)return false;
+  const num=x=>(typeof x==="number"&&isFinite(x))?x:(typeof x==="string"&&x.trim()!==""&&isFinite(Number(x)))?Number(x):NaN;
+  if(op==="eq"){
+    if(typeof v==="boolean")return val===String(v);
+    if(typeof v==="object")return false;
+    const nv=num(v);if(isFinite(nv)&&isFinite(Number(val)))return nv===Number(val);
+    return String(v)===val;
+  }
+  if(op==="contains")return (typeof v==="string"||typeof v==="number"||typeof v==="boolean")&&String(v).toLowerCase().includes(val.toLowerCase());
+  if(op==="gt")return isFinite(num(v))&&isFinite(Number(val))&&num(v)>Number(val);
+  if(op==="lt")return isFinite(num(v))&&isFinite(Number(val))&&num(v)<Number(val);
+  return true;
+}
+function computeProcessed(){
+  const tol=parseFloat($("tol").value),prec=parseInt($("prec").value,10);
+  state.processed=[];state.processedIdx=[];
+  state.features.forEach((f,i)=>{if(passesFilter(f)){state.processedIdx.push(i);
+    state.processed.push(Object.assign({},f,{geometry:processGeom(f&&f.geometry,tol,prec)}))}});
+  state.procStats=analyze(state.processed);
+  state.procErrors=state.processed.length?validate(state.processed,null).filter(x=>x.sev==="err").length:0;
+}
+function pointInRing(pt,ring){
+  if(!Array.isArray(ring)||ring.some(p=>!isPos(p)))return "invalid";
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
+    if(perpDist(pt,ring[j],ring[i])<1e-12)return "boundary";
+    if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside?"inside":"outside";
+}
+function pointInPolygon(pt,rings){
+  if(!rings||!rings.length)return "outside";
+  const outer=pointInRing(pt,rings[0]);if(outer!=="inside")return outer;
+  for(let i=1;i<rings.length;i++){const h=pointInRing(pt,rings[i]);if(h==="invalid")return "invalid";if(h==="inside")return "outside";if(h==="boundary")return "boundary"}
+  return "inside";
+}
+</script>
+<script>
+"use strict";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function barRows(el,entries,absolute){
+  if(!entries.length){el.innerHTML='<div class="empty">'+T("لا بيانات بعد — حلّل GeoJSON أولاً.","No data yet — analyze GeoJSON first.")+"</div>";return}
+  const max=absolute?100:Math.max(...entries.map(e=>e[1]),1);
+  el.innerHTML=entries.map(([k,v,label])=>'<div class="barRow"><span class="mono">'+esc(k)+'</span><div class="bar"><i data-w="'+(v/max*100)+'"></i></div><span class="num">'+esc(label)+"</span></div>").join("");
+  requestAnimationFrame(()=>el.querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%"));
+}
+function render(){
+  const s=state.stats,feats=state.features;
+  const errs=state.issues.filter(i=>i.sev==="err"),warns=state.issues.filter(i=>i.sev==="warn");
+  const score=feats.length?Math.max(0,100-errs.length*12-warns.length*4):0;
+  $("scoreNum").textContent=feats.length?score:"–";
+  const ring=$("scoreRing");ring.style.strokeDashoffset=282.7*(1-score/100);
+  ring.style.stroke=score>=85?"#2ee6a8":score>=60?"#fbbf24":"#fb7185";
+  $("scoreText").textContent=!state.raw?T("حمّل بياناتك أو المثال الموسوم لبدء التحليل.","Load your data or the labelled sample to start."):
+    T(errs.length+" خطأ و"+warns.length+" تحذير في "+feats.length+" عنصر. الدرجة = 100 − 12×أخطاء − 4×تحذيرات.",
+      errs.length+" errors and "+warns.length+" warnings across "+feats.length+" features. Score = 100 − 12×errors − 4×warnings.");
+  const badFeat=new Set(errs.map(i=>i.fi).filter(i=>i>=0));
+  $("kFeatures").textContent=feats.length;
+  $("kValid").textContent=feats.length?fmt((feats.length-badFeat.size)/feats.length*100,1)+"%":"0%";
+  $("kVertices").textContent=s?fmt(s.vertices,0):"0";
+  $("kTypes").textContent=s?Object.keys(s.types).filter(k=>k!=="(null)").length:"0";
+  $("kLength").textContent=s?fmt(s.length,2):"0";
+  $("kArea").textContent=s?fmt(s.area,3):"0";
+  const bb=s&&s.bbox;
+  $("kSpan").textContent=bb?fmt(haversine([bb[0],bb[1]],[bb[2],bb[3]]),1):"0";
+  $("kProps").textContent=s?s.schema.length+" / "+fmt(s.completeness*100,0)+"%":"0";
+  $("bboxText").textContent=bb?("bbox ["+bb.map(v=>v.toFixed(5)).join(", ")+"]"):"";
+  barRows($("typeChart"),s?Object.entries(s.types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,v]):[]);
+  barRows($("propChart"),s?s.schema.slice(0,8).map(m=>[m.key,feats.length?m.filled/feats.length*100:0,fmt(feats.length?m.filled/feats.length*100:0,0)+"%"]):[],true);
+  /* issues */
+  $("issues").innerHTML=!state.raw?'<div class="empty">'+T("لا تحليل بعد.","No analysis yet.")+"</div>":
+    state.issues.length?state.issues.slice(0,200).map(i=>'<div class="issue"><span class="pill '+(i.sev==="err"?"err":"warn")+'">'+(i.sev==="err"?T("خطأ","Error"):T("تحذير","Warning"))+"</span> "+esc(lang==="ar"?i.ar:i.en)+"</div>").join("")+(state.issues.length>200?'<div class="issue">'+T("…و"+(state.issues.length-200)+" مشكلة أخرى (العدد الكلي في اللوحة).","…and "+(state.issues.length-200)+" more issues (total in the dashboard).")+"</div>":""):
+    '<div class="issue"><span class="pill ok">'+T("سليم","Clean")+"</span> "+T("لا أخطاء ولا تحذيرات وفق الفحوص المذكورة.","No errors or warnings under the listed checks.")+"</div>";
+  /* features table */
+  $("featBody").innerHTML=s&&s.rows.length?s.rows.slice(0,300).map(r=>{
+    const bad=badFeat.has(r.i);
+    return '<tr data-i="'+r.i+'" tabindex="0" role="button" aria-selected="'+(state.selected===r.i)+'" class="'+(state.selected===r.i?"sel":"")+'" style="cursor:pointer"><td class="num">'+r.i+'</td><td class="mono">'+esc(r.type)+'</td><td class="num">'+r.vertices+'</td><td class="num">'+fmt(r.length,3)+'</td><td class="num">'+fmt(r.area,4)+'</td><td class="num">'+(r.center?r.center[0].toFixed(5)+", "+r.center[1].toFixed(5):"–")+'</td><td class="num">'+r.propCount+'</td><td><span class="pill '+(bad?"err":"ok")+'">'+(bad?T("فيه خطأ","Has error"):T("سليم","OK"))+"</span></td></tr>";
+  }).join("")+(s.rows.length>300?'<tr><td colspan="8"><div class="empty">'+T("يُعرض أول 300 عنصر من "+s.rows.length+" لحماية الأداء؛ اللوحة والتصدير يشملان الكل.","Showing first 300 of "+s.rows.length+" features for performance; dashboard and exports include all.")+"</div></td></tr>":""):'<tr><td colspan="8"><div class="empty">'+T("لا عناصر بعد.","No features yet.")+"</div></td></tr>";
+  document.querySelectorAll("#featBody tr[data-i]").forEach(tr=>{
+    const pick=()=>{const i=parseInt(tr.dataset.i,10);state.selected=state.selected===i?-1:i;render()};
+    tr.addEventListener("click",pick);
+    tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
+  });
+  const det=$("featDetail");
+  if(state.selected>=0&&feats[state.selected]){
+    det.style.display="block";
+    det.innerHTML="<b>"+T("تفاصيل العنصر ","Feature ")+state.selected+"</b><pre class=\"code\" style=\"max-height:180px;margin:8px 0 0\">"+esc(JSON.stringify(feats[state.selected].properties||{},null,2))+"</pre>";
+  }else det.style.display="none";
+  /* schema */
+  $("schemaBody").innerHTML=s&&s.schema.length?s.schema.slice(0,200).map(m=>'<tr><td class="mono">'+esc(m.key)+'</td><td class="mono">'+esc([...m.types].join(", "))+'</td><td class="num">'+(feats.length?fmt(m.filled/feats.length*100,1):"0")+'%</td><td class="num">'+m.values.size+(m.capped?"+":"")+'</td><td class="mono">'+esc(m.example===undefined?"—":JSON.stringify(m.example))+"</td></tr>").join(""):
+    '<tr><td colspan="5"><div class="empty">'+T("لا خصائص بعد.","No properties yet.")+"</div></td></tr>";
+  /* filter keys keep selection */
+  const fk=$("fKey"),cur=fk.value;
+  fk.innerHTML='<option value="__none__">—</option>'+(s?s.schema.map(m=>'<option value="'+esc(m.key)+'">'+esc(m.key===""?"(empty key)":m.key)+"</option>").join(""):"");
+  if([...fk.options].some(o=>o.value===cur))fk.value=cur;
+  computeProcessed();renderProc();drawMap();renderPy();
+}
+function renderProc(){
+  const a=state.stats,b=state.procStats;
+  if(!a||!b){$("procSummary").textContent="";return}
+  const sizeProc=new TextEncoder().encode(JSON.stringify(state.processed)).length;
+  const sizeOrig=state.origBytes||new TextEncoder().encode(JSON.stringify(state.features)).length;
+  const pct=sizeOrig?((1-sizeProc/sizeOrig)*100).toFixed(1):"0";
+  $("procSummary").textContent=T(
+    "العناصر "+state.features.length+" ← "+state.processed.length+" | النقاط "+a.vertices+" ← "+b.vertices+" | الطول كم "+a.length.toFixed(3)+" ← "+b.length.toFixed(3)+" | المساحة كم² "+a.area.toFixed(4)+" ← "+b.area.toFixed(4)+" | حجم JSON بايت ~"+sizeOrig+" ← ~"+sizeProc+" ("+pct+"% أصغر)",
+    "features "+state.features.length+" -> "+state.processed.length+" | positions "+a.vertices+" -> "+b.vertices+" | length km "+a.length.toFixed(3)+" -> "+b.length.toFixed(3)+" | area km2 "+a.area.toFixed(4)+" -> "+b.area.toFixed(4)+" | JSON bytes ~"+sizeOrig+" -> ~"+sizeProc+" ("+pct+"% smaller)")
+    +(state.procErrors>0?T(" ⚠ النتيجة المعالَجة فيها "+state.procErrors+" خطأ تحقق — قد يكون التقريب/التبسيط انهار بأشكال صغيرة."," ⚠ Processed output has "+state.procErrors+" validation error(s) — rounding/simplification may have collapsed small geometry."):"");
+}
+const COLORS=["#2ee6a8","#38bdf8","#fbbf24","#fb7185","#a78bfa","#34d399","#f97316","#e879f9"];
+function drawMap(){
+  const cv=$("map"),ctx=cv.getContext("2d");
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const cw=cv.clientWidth||1080,ch=cv.clientHeight||380;
+  if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=cw,H=ch;ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=1;
+  for(let x=0;x<=W;x+=54){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<=H;y+=54){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  const showProc=$("showProcessed").value==="proc";
+  const feats=showProc?state.processed:state.features;
+  const bb=computeBbox(state.features)||computeBbox(feats);
+  if(!bb||!feats.length){ctx.fillStyle="#9db8cc";ctx.font="16px system-ui";ctx.textAlign="center";
+    ctx.fillText(showProc&&state.features.length?T("الفلترة أخفت كل العناصر","Filter hid every feature"):T("لا أشكال للرسم بعد","No geometries to draw yet"),W/2,H/2);
+    $("mapMeta").textContent=T("0 عنصر معروض","0 features shown");return}
+  let [minX,minY,maxX,maxY]=bb;
+  if(maxX-minX<1e-9){minX-=0.001;maxX+=0.001}if(maxY-minY<1e-9){minY-=0.001;maxY+=0.001}
+  const pad=34,sc=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
+  const ox=(W-(maxX-minX)*sc)/2,oy=(H-(maxY-minY)*sc)/2;
+  const X=lon=>ox+(lon-minX)*sc,Y=lat=>H-(oy+(lat-minY)*sc);
+  const path=pts=>{ctx.beginPath();let started=false;pts.forEach(p=>{if(!isPos(p))return;if(!started){ctx.moveTo(X(p[0]),Y(p[1]));started=true}else ctx.lineTo(X(p[0]),Y(p[1]))})};
+  const drawGeom=(g,color,sel)=>{
+    if(!g)return;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=sel?4:2.2;ctx.setLineDash(sel?[7,5]:[]);
+    const point=p=>{if(!isPos(p))return;const lw=ctx.lineWidth;ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),sel?7:5,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.4;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=lw};
+    switch(g.type){
+      case "Point":point(g.coordinates);break;
+      case "MultiPoint":(Array.isArray(g.coordinates)?g.coordinates:[]).forEach(point);break;
+      case "LineString":path(Array.isArray(g.coordinates)?g.coordinates:[]);ctx.stroke();break;
+      case "MultiLineString":(Array.isArray(g.coordinates)?g.coordinates:[]).forEach(l=>{path(Array.isArray(l)?l:[]);ctx.stroke()});break;
+      case "Polygon":case "MultiPolygon":{
+        const polys=g.type==="Polygon"?[g.coordinates]:(Array.isArray(g.coordinates)?g.coordinates:[]);
+        polys.forEach(rings=>{ctx.beginPath();(Array.isArray(rings)?rings:[]).forEach(r=>{let started=false;(Array.isArray(r)?r:[]).forEach(p=>{if(!isPos(p))return;if(!started){ctx.moveTo(X(p[0]),Y(p[1]));started=true}else ctx.lineTo(X(p[0]),Y(p[1]))});if(started)ctx.closePath()});
+          ctx.save();ctx.globalAlpha=sel?0.4:0.2;ctx.fill("evenodd");ctx.restore();ctx.stroke()});
+        break}
+      case "GeometryCollection":(Array.isArray(g.geometries)?g.geometries:[]).forEach(x=>drawGeom(x,color,sel));break;
+    }
+    ctx.setLineDash([]);
+  };
+  const selIdx=showProc?state.processedIdx.indexOf(state.selected):state.selected;
+  feats.forEach((f,i)=>{if(i!==selIdx)drawGeom(f&&f.geometry,COLORS[i%COLORS.length],false)});
+  if(selIdx>=0&&feats[selIdx])drawGeom(feats[selIdx].geometry,"#ffffff",true);
+  $("mapMeta").textContent=T(showProc?"المعالَج":"الأصل",showProc?"processed":"original")+" | bbox ["+bb.map(v=>v.toFixed(5)).join(", ")+"] | "+feats.length+T(" عنصر"," features");
+}
+function pythonCode(){
+  const tol=parseFloat($("tol").value),prec=parseInt($("prec").value,10);
+  const key=$("fKey").value,op=$("fOp").value,val=$("fVal").value.trim();
+  let filterPy="gdf = gdf  # no filter selected in the studio";
+  if(key&&key!=="__none__"){
+    const k=JSON.stringify(key),v=JSON.stringify(val);
+    if(op==="exists")filterPy="gdf = gdf[gdf["+k+"].notna() & (gdf["+k+"].astype(str) != '')]";
+    else if(val==="")filterPy="gdf = gdf  # filter value is empty in the studio, so nothing is filtered";
+    else if(op==="contains")filterPy="gdf = gdf[gdf["+k+"].apply(lambda x: x is not None and "+v+".lower() in str(x).lower())]";
+    else if(op==="gt"||op==="lt"){
+      if(isFinite(Number(val)))filterPy="gdf = gdf[pd.to_numeric(gdf["+k+"], errors='coerce') "+(op==="gt"?">":"<")+" "+Number(val)+"]";
+      else filterPy="gdf = gdf.iloc[0:0]  # non-numeric comparison value in the studio matches nothing";
+    }
+    else filterPy=[
+      "def _studio_eq(x, target="+v+"):",
+      "    if x is None or (isinstance(x, float) and x != x):",
+      "        return False",
+      "    if isinstance(x, bool):",
+      "        return target == str(x).lower()",
+      "    if isinstance(x, (int, float)):",
+      "        try:",
+      "            return float(target) == x",
+      "        except ValueError:",
+      "            return str(x) == target",
+      "    return str(x) == target",
+      "gdf = gdf[gdf["+k+"].apply(_studio_eq)]",
+    ].join("\n");
+  }
+  return [
+"# Generated by Python GeoJSON & GIS Studio — Programmer Mortada / المبرمج مرتضى",
+"# pip install geopandas shapely pandas",
+"import geopandas as gpd",
+"import pandas as pd",
+"from shapely import set_precision",
+"",
+"gdf = gpd.read_file('input.geojson')  # your file",
+filterPy,
+"# Studio order: round coordinates first, then simplify.",
+"gdf['geometry'] = gdf.geometry.apply(lambda g: set_precision(g, 10 ** -"+prec+") if g is not None else g)",
+"if "+tol+" > 0:",
+"    gdf['geometry'] = gdf.geometry.simplify("+tol+", preserve_topology=True)",
+"",
+"# Real measurements: reproject to an equal-area CRS before area/length.",
+"for _c in ('area_km2', 'length_km'):",
+"    if _c in gdf.columns:",
+"        gdf = gdf.rename(columns={_c: _c + '_original'})",
+"metric = gdf.to_crs('EPSG:6933')  # world cylindrical equal-area",
+"gdf['area_km2'] = metric.geometry.area / 1e6",
+"gdf['length_km'] = metric.geometry.length / 1e3",
+"print(gdf.geometry.geom_type.value_counts())",
+"print('total area km2:', gdf['area_km2'].sum())",
+"print('total length km:', gdf['length_km'].sum())",
+"print('bounds:', gdf.total_bounds)",
+"gdf.to_file('processed.geojson', driver='GeoJSON')",
+].join("\n");
+}
+function renderPy(){$("pyCode").textContent=pythonCode()}
+function download(name,text,mime){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function csvCell(v){let s=v===undefined||v===null?"":(typeof v==="object"?JSON.stringify(v):String(v));if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function analyzeInput(source){
+  const text=$("input").value.replace(/^\uFEFF/,"").trim();
+  if(!text){state.dirty=true;$("parseMsg").textContent=T("الصق GeoJSON أولاً أو حمّل المثال. (اللوحة تعرض التحليل السابق)","Paste GeoJSON first or load the sample. (Dashboard shows the previous analysis)");return}
+  let root;
+  try{root=JSON.parse(text)}catch(e){state.dirty=true;$("parseMsg").textContent=T("JSON غير صالح: ","Invalid JSON: ")+e.message+T(" — اللوحة تعرض التحليل السابق."," — dashboard shows the previous analysis.");logEv("فشل تحليل JSON: "+e.message,"JSON parse failed: "+e.message);return}
+  const feats=normalizeFeatures(root);
+  if(!feats){state.dirty=true;$("parseMsg").textContent=T("الجذر يجب أن يكون FeatureCollection أو Feature أو شكلاً هندسياً. اللوحة تعرض التحليل السابق.","Root must be a FeatureCollection, Feature or geometry. Dashboard shows the previous analysis.");return}
+  state.raw=root;state.features=feats;state.selected=-1;state.dirty=false;state.lastText=$("input").value;
+  state.issues=validate(feats,root);state.stats=analyze(feats);
+  state.origBytes=new TextEncoder().encode(JSON.stringify(feats)).length;
+  $("parseMsg").textContent=T("تم تحليل ","Analyzed ")+feats.length+T(" عنصر."," features.");
+  try{
+    if(text.length<=2000000)localStorage.setItem("geojsonStudioInput",text);
+    else{localStorage.removeItem("geojsonStudioInput");logEv("الإدخال كبير (>2MB) فلم يُحفظ محلياً.","Input is large (>2MB) so it was not saved locally.")}
+  }catch(e){logEv("تعذّر الحفظ المحلي للإدخال.","Could not save the input locally.")}
+  logEv("حُلّل "+feats.length+" عنصر ("+source+") — "+state.issues.filter(i=>i.sev==="err").length+" خطأ، "+state.issues.filter(i=>i.sev==="warn").length+" تحذير.",
+        "Analyzed "+feats.length+" features ("+source+") — "+state.issues.filter(i=>i.sev==="err").length+" errors, "+state.issues.filter(i=>i.sev==="warn").length+" warnings.");
+  render();
+}
+const SAMPLE={type:"FeatureCollection",features:[
+ {type:"Feature",properties:{name:"Sample district (example)",kind:"district",population:125000},geometry:{type:"Polygon",coordinates:[[[44.3200,33.2900],[44.4100,33.2900],[44.4100,33.3500],[44.3200,33.3500],[44.3200,33.2900]]]}},
+ {type:"Feature",properties:{name:"Sample park (example)",kind:"park",population:0},geometry:{type:"Polygon",coordinates:[[[44.3400,33.3000],[44.3700,33.3000],[44.3700,33.3250],[44.3400,33.3250],[44.3400,33.3000]],[[44.3500,33.3080],[44.3500,33.3180],[44.3600,33.3180],[44.3600,33.3080],[44.3500,33.3080]]]}},
+ {type:"Feature",properties:{name:"Sample route (example)",kind:"route",population:null},geometry:{type:"LineString",coordinates:[[44.3200,33.2900],[44.3500,33.3100],[44.3661,33.3152],[44.3900,33.3350],[44.4100,33.3500]]}},
+ {type:"Feature",properties:{name:"Sample station (example)",kind:"station",population:4200},geometry:{type:"Point",coordinates:[44.3661,33.3152]}},
+ {type:"Feature",properties:{name:"Sample sensors (example)",kind:"sensor",population:17},geometry:{type:"MultiPoint",coordinates:[[44.3300,33.3000],[44.3800,33.3200],[44.4000,33.3400]]}}
+]};
+</script>
+<script>
+"use strict";
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-ar]").forEach(el=>{el.textContent=lang==="ar"?el.dataset.ar:el.dataset.en});
+  $("langBtn").textContent=lang==="ar"?"🌐 English":"🌐 العربية";
+  $("sabInput").placeholder=T("اسأل صابونة عن المشروع أو بياناتك…","Ask Sabouna about the project or your data…");
+  $("sabInput").setAttribute("aria-label",T("سؤال لصابونة AI","Sabouna AI question"));
+  $("map").setAttribute("aria-label",T("خريطة الأشكال الهندسية","geometry map"));
+  $("input").setAttribute("aria-label",T("إدخال GeoJSON","GeoJSON input"));
+  $("sabClose").setAttribute("aria-label",T("إغلاق","close"));
+  $("parseMsg").textContent="";$("exportMsg").textContent="";
+  renderChips();render();
+  if(state.lastPip)runPip(state.lastPip[0],state.lastPip[1]);
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();logEv("بُدّلت اللغة إلى العربية.","Language switched to English.")});
+$("analyzeBtn").addEventListener("click",()=>analyzeInput("paste"));
+$("sampleBtn").addEventListener("click",()=>{
+  const cur=$("input").value.trim();
+  if(cur&&cur!==JSON.stringify(SAMPLE,null,2)&&!confirm(T("سيستبدل المثال إدخالك الحالي. متابعة؟","The sample will replace your current input. Continue?")))return;
+  $("input").value=JSON.stringify(SAMPLE,null,2);analyzeInput(T("مثال موسوم","labelled sample"))});
+$("uploadBtn").addEventListener("click",()=>$("fileIn").click());
+$("clearSavedBtn").addEventListener("click",()=>{try{localStorage.removeItem("geojsonStudioInput")}catch(e){}
+  $("parseMsg").textContent=T("مُسح الإدخال المحفوظ من هذا المتصفح.","Saved input cleared from this browser.");
+  logEv("مُسح الإدخال المحفوظ محلياً.","Cleared the locally saved input.")});
+$("input").addEventListener("input",()=>{
+  if($("input").value!==state.lastText&&!state.dirty){state.dirty=true;
+    $("parseMsg").textContent=T("حرّرت النص — اضغط «حلّل الآن»؛ اللوحة والتصدير على التحليل السابق حتى تعيد التحليل.","You edited the text — click Analyze; dashboard and exports use the previous analysis until you re-analyze.")}
+});
+$("formatBtn").addEventListener("click",()=>{try{$("input").value=JSON.stringify(JSON.parse($("input").value),null,2);$("parseMsg").textContent=T("نُسّق JSON.","JSON formatted.")}catch(e){$("parseMsg").textContent=T("JSON غير صالح: ","Invalid JSON: ")+e.message}});
+$("fileIn").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>20000000){$("parseMsg").textContent=T("الملف أكبر من 20MB — قد يجمّد المتصفح؛ قسّمه أولاً.","File is over 20MB — it may freeze the browser; split it first.");return}
+  const rd=new FileReader();
+  rd.onload=()=>{$("input").value=String(rd.result);analyzeInput(T("ملف ","file ")+f.name)};
+  rd.onerror=()=>{$("parseMsg").textContent=T("تعذّرت قراءة الملف.","Could not read the file.")};
+  rd.readAsText(f);
+});
+let procTimer=null;
+function scheduleProc(){clearTimeout(procTimer);procTimer=setTimeout(()=>{computeProcessed();renderProc();drawMap();renderPy()},120)}
+["tol","prec"].forEach(id=>$(id).addEventListener("input",()=>{
+  $("tolVal").textContent=$("tol").value;$("precVal").textContent=$("prec").value;scheduleProc();
+}));
+["fKey","fOp"].forEach(id=>$(id).addEventListener("change",scheduleProc));
+$("fVal").addEventListener("input",scheduleProc);
+let resizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawMap,150)});
+$("showProcessed").addEventListener("change",drawMap);
+function collectPolygons(g,out){
+  if(!g||typeof g!=="object")return;
+  if(g.type==="Polygon")out.push(g.coordinates);
+  else if(g.type==="MultiPolygon"&&Array.isArray(g.coordinates))g.coordinates.forEach(poly=>out.push(poly));
+  else if(g.type==="GeometryCollection"&&Array.isArray(g.geometries))g.geometries.forEach(x=>collectPolygons(x,out));
+}
+function runPip(lon,lat){
+  const out=$("pipOut");state.lastPip=[lon,lat];
+  const rows=[];
+  state.features.forEach((f,i)=>{
+    const polys=[];collectPolygons(f&&f.geometry,polys);
+    if(!polys.length)return;
+    const results=polys.map(rings=>pointInPolygon([lon,lat],rings));
+    const agg=results.includes("boundary")?"boundary":results.includes("inside")?"inside":results.includes("invalid")?"invalid":"outside";
+    rows.push([i,agg,polys.length]);
+  });
+  if(!rows.length){out.innerHTML='<div class="empty">'+T("لا مضلعات في البيانات الحالية لفحص النقطة ضدها.","No polygons in the current data to test against.")+"</div>";return}
+  out.innerHTML=rows.slice(0,200).map(([i,r,n])=>{
+    const name=(state.features[i].properties&&state.features[i].properties.name)||("#"+i);
+    const pill=r==="inside"?'<span class="pill ok">'+T("داخل","Inside")+"</span>":r==="boundary"?'<span class="pill warn">'+T("على الحد","On boundary")+"</span>":r==="invalid"?'<span class="pill warn">'+T("شكل فاسد — تعذّر الفحص","Invalid geometry — cannot test")+"</span>":'<span class="pill err">'+T("خارج","Outside")+"</span>";
+    return '<div class="issue">'+pill+" "+esc(name)+(n>1?" ("+n+T(" مضلعات"," polygons")+")":"")+" <span class=\"mono\">("+lon+", "+lat+")</span></div>";
+  }).join("")+(rows.length>200?'<div class="issue">'+T("…و"+(rows.length-200)+" عنصراً آخر.","…and "+(rows.length-200)+" more features.")+"</div>":"");
+}
+$("pipBtn").addEventListener("click",()=>{
+  const lon=parseFloat($("pipLon").value),lat=parseFloat($("pipLat").value),out=$("pipOut");
+  if(!isFinite(lon)||!isFinite(lat)||lon<-180||lon>180||lat<-90||lat>90){out.innerHTML='<div class="issue"><span class="pill err">'+T("إدخال غير صالح","Invalid input")+"</span> "+T("lon يجب أن يكون ضمن [-180,180] وlat ضمن [-90,90].","lon must be within [-180,180] and lat within [-90,90].")+"</div>";return}
+  runPip(lon,lat);
+  logEv("فُحصت نقطة ("+lon+", "+lat+").","Tested point ("+lon+", "+lat+").");
+});
+function exportBlocked(){
+  if(!state.raw){$("exportMsg").textContent=T("حلّل بيانات أولاً.","Analyze data first.");return true}
+  if(state.dirty){$("exportMsg").textContent=T("النص تغيّر منذ آخر تحليل — اضغط «حلّل الآن» قبل التصدير.","Text changed since the last analysis — click Analyze before exporting.");return true}
+  return false;
+}
+$("dlGeo").addEventListener("click",()=>{
+  if(exportBlocked())return;
+  download("processed.geojson",JSON.stringify({type:"FeatureCollection",features:state.processed},null,2),"application/geo+json");
+  $("exportMsg").textContent=T("نُزّل GeoJSON المعالَج ("+state.processed.length+" عنصر).","Processed GeoJSON downloaded ("+state.processed.length+" features).");
+  logEv("صُدّر GeoJSON المعالَج.","Exported processed GeoJSON.");
+});
+$("dlCsv").addEventListener("click",()=>{
+  if(exportBlocked())return;
+  const keys=state.procStats.schema.map(m=>m.key);
+  const gen=["_type","_length_km","_area_km2","_center_lon","_center_lat"].map(h=>keys.includes(h)?h+"_studio":h);
+  const head=[...keys,...gen];
+  const lines=[head.map(csvCell).join(",")];
+  state.processed.forEach((f,i)=>{const r=state.procStats.rows[i];const p=(f&&f.properties&&typeof f.properties==="object")?f.properties:{};
+    lines.push([...keys.map(k=>csvCell(p[k])),r.type,r.length.toFixed(4),r.area.toFixed(4),r.center?r.center[0].toFixed(6):"",r.center?r.center[1].toFixed(6):""].join(","))});
+  download("properties.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8");
+  $("exportMsg").textContent=T("نُزّل CSV خصائص العناصر المعالَجة ("+state.processed.length+").","Processed-features properties CSV downloaded ("+state.processed.length+").");
+  logEv("صُدّر CSV الخصائص.","Exported properties CSV.");
+});
+$("dlReport").addEventListener("click",()=>{
+  if(exportBlocked())return;
+  const s=state.stats;
+  download("geojson-report.json",JSON.stringify({
+    generatedBy:"Python GeoJSON & GIS Studio — Programmer Mortada",
+    healthScore:state.features.length?Math.max(0,100-state.issues.filter(i=>i.sev==="err").length*12-state.issues.filter(i=>i.sev==="warn").length*4):null,
+    settings:{simplifyToleranceDeg:parseFloat($("tol").value),coordinateDecimals:parseInt($("prec").value,10),
+      filterKey:$("fKey").value==="__none__"?null:$("fKey").value,filterOperator:$("fOp").value,filterValue:$("fVal").value},
+    features:state.features.length,positions:s.vertices,types:s.types,
+    totalLengthKm:+s.length.toFixed(4),totalAreaKm2:+s.area.toFixed(4),bbox:s.bbox,
+    propertyCompleteness:+s.completeness.toFixed(4),
+    schema:s.schema.map(m=>({key:m.key,types:[...m.types],filled:m.filled,unique:m.values.size,uniqueCapped:m.capped})),
+    issues:state.issues.map(i=>({severity:i.sev,feature:i.fi,messageEn:i.en,messageAr:i.ar})),
+    processed:{features:state.processed.length,positions:state.procStats.vertices,
+      totalLengthKm:+state.procStats.length.toFixed(4),totalAreaKm2:+state.procStats.area.toFixed(4),
+      bbox:state.procStats.bbox,validationErrors:state.procErrors},
+    featureRows:state.stats.rows.map(r=>({index:r.i,type:r.type,positions:r.vertices,lengthKm:+r.length.toFixed(4),areaKm2:+r.area.toFixed(4),center:r.center}))
+  },null,2),"application/json");
+  $("exportMsg").textContent=T("نُزّل التقرير.","Report downloaded.");
+  logEv("صُدّر تقرير JSON.","Exported JSON report.");
+});
+$("copyPy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(pythonCode());$("exportMsg").textContent=T("نُسخ كود بايثون.","Python code copied.")}
+  catch(e){$("exportMsg").textContent=T("تعذّر النسخ التلقائي — حدّد الكود وانسخه يدوياً.","Automatic copy failed — select and copy manually.")}
+});
+/* Sabouna assistant */
+const sabHistory=[];
+function sabAdd(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+function renderChips(){
+  const qs=lang==="ar"?["ما هذا المشروع؟","كيف أستخدمه؟","اشرح لوحة التحكم","ما أخطاء بياناتي؟","كم مساحة بياناتي؟"]:
+                       ["What is this project?","How do I use it?","Explain the dashboard","What errors are in my data?","What is my data's area?"];
+  $("sabChips").innerHTML="";
+  qs.forEach(q=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=q;
+    b.addEventListener("click",()=>sabAsk(q));$("sabChips").appendChild(b)});
+}
+function localAnswer(q){
+  const s=q.toLowerCase(),st=state.stats;
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  if(has("من أنت","من انت","ما اسمك","اسمك","who are you","your name","من صنع","من طور","من صانع","who made","who developed","who created"))
+    return T("أنا صابونة AI، وصانعي ومطوّري هو المبرمج مرتضى.","I am Sabouna AI, and my maker and developer is Programmer Mortada.");
+  if(has("كيف أستخدم","كيف استخدم","كيف أبدا","كيف أبدأ","how do i use","how to use","طريقة الاستخدام"))
+    return T("١) الصق GeoJSON أو ارفع ملفاً أو حمّل المثال الموسوم. ٢) اضغط «حلّل الآن». ٣) راجع اللوحة والأخطاء والخريطة. ٤) اضبط التبسيط/التقريب/الفلترة وقارن. ٥) صدّر GeoJSON أو CSV أو التقرير، أو انسخ كود بايثون.",
+             "1) Paste GeoJSON, upload a file, or load the labelled sample. 2) Click Analyze. 3) Check dashboard, issues and map. 4) Tune simplify/round/filter and compare. 5) Export GeoJSON/CSV/report or copy the Python code.");
+  if(has("ما هذا المشروع","ما هذا الاستوديو","what is this project","what is this studio","عن المشروع","about this project"))
+    return T("أنا صابونة AI، وهذا استوديو GeoJSON وGIS ببايثون من المبرمج مرتضى: يتحقق من GeoJSON وفق RFC 7946، يحسب المساحات والأطوال الكروية الحقيقية، يرسم الأشكال، يبسّط ويقرّب ويفلتر، ويولّد كود بايثون GeoPandas — كله محلياً على بياناتك.",
+             "I am Sabouna AI. This is the Python GeoJSON & GIS Studio by Programmer Mortada: RFC 7946 validation, real spherical area/length, geometry drawing, simplify/round/filter, and GeoPandas code generation — all locally on your data.");
+  if(has("لوحة","dashboard","مؤشر","score","درجة"))
+    return T("اللوحة محسوبة من بياناتك: عدد العناصر، نسبة السليمة، النقاط، أنواع الأشكال، الطول بـHaversine، المساحة الكروية، قطر صندوق الإحاطة، واكتمال الخصائص. درجة الصحة = 100 − 12 لكل خطأ − 4 لكل تحذير.",
+             "The dashboard is computed from your data: feature count, error-free share, positions, geometry types, Haversine length, spherical area, bbox diagonal and property completeness. Health = 100 − 12 per error − 4 per warning.");
+  if(has("خطأ","أخطاء","error","تحقق","valid","مشكل"))
+    return !st?T("لا بيانات محللة بعد — حلّل GeoJSON أولاً ثم اسألني.","No data analyzed yet — analyze GeoJSON first, then ask me."):
+      state.issues.length?T("وجدت "+state.issues.filter(i=>i.sev==="err").length+" خطأ و"+state.issues.filter(i=>i.sev==="warn").length+" تحذير. أولها: "+state.issues[0].ar,
+                            "I found "+state.issues.filter(i=>i.sev==="err").length+" errors and "+state.issues.filter(i=>i.sev==="warn").length+" warnings. First: "+state.issues[0].en):
+      T("بياناتك سليمة وفق فحوص RFC 7946 هنا: لا أخطاء ولا تحذيرات.","Your data is clean under the RFC 7946 checks here: no errors or warnings.");
+  if(has("مساحة","area","طول بيانات","length of","كم مساحة","كم عدد","كم عنصر","how many","عدد العناصر","بياناتي","my data"))
+    return !st?T("لا بيانات محللة بعد — حلّل GeoJSON أولاً.","No data analyzed yet — analyze GeoJSON first."):
+      T("بياناتك الحالية: "+state.features.length+" عنصر، "+st.vertices+" نقطة، طول كلي "+st.length.toFixed(2)+" كم، مساحة مضلعات "+st.area.toFixed(3)+" كم²، وأنواع الأشكال: "+Object.entries(st.types).map(([k,v])=>k+"×"+v).join("، ")+".",
+        "Your current data: "+state.features.length+" features, "+st.vertices+" positions, total length "+st.length.toFixed(2)+" km, polygon area "+st.area.toFixed(3)+" km², geometry types: "+Object.entries(st.types).map(([k,v])=>k+"×"+v).join(", ")+".");
+  if(has("تبسيط","simplify","فلتر","filter","تقريب","round"))
+    return T("قسم المعالجة: منزلق التبسيط Douglas–Peucker بالدرجات، منزلق منازل الإحداثيات، وفلترة بمفتاح خاصية وعامل وقيمة. ملخص المقارنة يظهر فوراً، والتصدير يستخدم النتيجة المعالَجة.",
+             "Processing section: Douglas–Peucker tolerance slider in degrees, coordinate-decimals slider, and property filter (key/operator/value). The comparison summary updates instantly and export uses the processed result.");
+  if(has("بايثون","python","كود","code","تصدير","export"))
+    return T("قسم كود بايثون يولّد سكربت GeoPandas/Shapely يعكس إعداداتك، وزر النسخ ينقله. التصدير: GeoJSON معالَج، CSV خصائص مع الطول والمساحة، وتقرير JSON كامل. وملف geojson_studio.py في المستودع يعمل من سطر الأوامر بالمكتبة القياسية فقط.",
+             "The Python section generates a GeoPandas/Shapely script reflecting your settings; copy it with the button. Exports: processed GeoJSON, properties CSV with length/area, and a full JSON report. geojson_studio.py in the repo runs from the CLI on the standard library only.");
+  if(has("نقطة داخل","point in","مضلع","polygon"))
+    return T("قسم «نقطة داخل مضلع»: أدخل lon وlat واضغط افحص — ray-casting ضد كل مضلع مع احترام الثقوب، والحد يُعلن صراحة.",
+             "Point-in-polygon section: enter lon/lat and test — ray-casting against every polygon, holes respected, boundary reported explicitly.");
+  if(has("تواصل","contact","انستغرام","instagram","هاتف","phone"))
+    return T("تواصل المبرمج مرتضى: إنستغرام @hd34، وهاتف +17633422732 و+447576061496 — موجودة أيضاً في تذييل الصفحة.",
+             "Contact Programmer Mortada: Instagram @hd34, phones +17633422732 and +447576061496 — also in the page footer.");
+  return null;
+}
+async function sabAsk(q){
+  q=(q||"").trim();if(!q)return;
+  sabAdd(q,"me");
+  const local=localAnswer(q);
+  if(local){sabAdd(local,"bot");return}
+  sabHistory.push({role:"user",content:q});
+  const wait=sabAdd("","bot");wait.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"Python GeoJSON & GIS Studio",lang:lang,history:sabHistory.slice(-10)})
+    }).finally(()=>clearTimeout(timer));
+    const data=await res.json().catch(()=>({}));
+    if(res.ok&&data.reply){wait.textContent=data.reply;sabHistory.push({role:"assistant",content:data.reply})}
+    else wait.textContent=data.error||T("عذراً، خدمة صابونة العامة غير متاحة الآن. أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً.","Sorry, Sabouna's general service is unavailable right now. Project and data questions I answer locally at once.");
+  }catch(e){
+    wait.textContent=T("تعذّر الاتصال بخدمة صابونة العامة الآن. أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً.","Could not reach Sabouna's general service right now. Project and data questions I answer locally at once.");
+  }
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+}
+$("sabBtn").addEventListener("click",()=>{
+  const p=$("sabPanel");p.classList.toggle("open");
+  $("sabBtn").setAttribute("aria-expanded",p.classList.contains("open"));
+  if(p.classList.contains("open"))setTimeout(()=>$("sabInput").focus(),60);
+  if(p.classList.contains("open")&&!$("sabMsgs").children.length)
+    sabAdd(T("أهلاً! أنا صابونة AI 🔴 اسألني عن هذا الاستوديو أو عن بيانات GeoJSON الحالية، أو أي سؤال عام.","Hello! I am Sabouna AI 🔴 Ask me about this studio, your current GeoJSON data, or anything general."),"bot");
+});
+function closeSab(){$("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus()}
+$("sabClose").addEventListener("click",closeSab);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))closeSab()});
+$("sabSend").addEventListener("click",()=>{const v=$("sabInput").value;$("sabInput").value="";sabAsk(v)});
+$("sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("sabSend").click()});
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let pupilQueued=false;
+function movePupils(e){
+  if(reduceMotion||pupilQueued)return;pupilQueued=true;
+  requestAnimationFrame(()=>{pupilQueued=false;
+    document.querySelectorAll("#sabBtn .pupil").forEach(p=>{
+      const r=p.parentElement.getBoundingClientRect();
+      const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+      const d=Math.hypot(dx,dy)||1,m=Math.min(3.4,d/28);
+      p.style.transform="translate("+(dx/d*m)+"px,"+(dy/d*m)+"px)";
+    });
+  });
+}
+document.addEventListener("pointermove",movePupils);
+document.addEventListener("pointerdown",movePupils);
+/* init */
+(function init(){
+  let saved=null;try{saved=localStorage.getItem("geojsonStudioInput")}catch(e){}
+  $("input").value=saved||JSON.stringify(SAMPLE,null,2);
+  $("sabInput").placeholder=T("اسأل صابونة عن المشروع أو بياناتك…","Ask Sabouna about the project or your data…");
+  document.querySelectorAll("h2 .ic svg,.btn svg").forEach(el=>el.setAttribute("aria-hidden","true"));
+  document.querySelectorAll("th").forEach(el=>el.setAttribute("scope","col"));
+  renderChips();
+  analyzeInput(saved?T("إدخال محفوظ","saved input"):T("مثال موسوم","labelled sample"));
+  if(saved)logEv("جاهز. استُعيد إدخالك المحفوظ محلياً.","Ready. Your locally saved input was restored.");
+  else logEv("جاهز. المثال الموسوم محمّل افتراضياً — استبدله ببياناتك.","Ready. The labelled sample is loaded by default — replace it with your data.");
+})();
+</script>
+</body>
+</html>
