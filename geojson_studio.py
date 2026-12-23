@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Python GeoJSON & GIS Studio — command line companion.
 
-By Programmer Mortada / المبرمج مرتضى.
+By Developer Mortada / المطور مرتضى.
 
 Standard library only. Validates GeoJSON (RFC 7946 basics), computes real
 spherical polygon area and Haversine length, simplifies lines/rings with
@@ -543,7 +543,7 @@ def _filter_match(props, key, val):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="GeoJSON validation, measurement and processing (Programmer Mortada).")
+    ap = argparse.ArgumentParser(description="GeoJSON validation, measurement and processing (Developer Mortada).")
     ap.add_argument("input", help="input .geojson/.json file")
     ap.add_argument("--tolerance", type=float, default=0.0, help="Douglas-Peucker tolerance in degrees")
     ap.add_argument("--precision", type=int, default=6, help="coordinate decimals to keep")

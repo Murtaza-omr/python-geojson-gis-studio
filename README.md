@@ -1,6 +1,6 @@
 # استوديو GeoJSON وGIS ببايثون | Python GeoJSON & GIS Studio
 
-**المبرمج مرتضى · Programmer Mortada**
+**المطور مرتضى · Developer Mortada**
 
 🔗 المعاينة الحية / Live preview: https://murtaza-omr.github.io/python-geojson-gis-studio/
 
@@ -54,4 +54,4 @@ A real GeoJSON analysis tool in the spirit of geojson.io and Mapshaper (common i
 - Phone: [+17633422732](tel:+17633422732)
 - Phone: [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى · Programmer Mortada**
+**المطور مرتضى · Developer Mortada**
